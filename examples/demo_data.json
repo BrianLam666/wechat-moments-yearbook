@@ -1,0 +1,81 @@
+{
+  "schema_version": 2,
+  "year": 2025,
+  "tz": "+08:00",
+  "owner": {"username": "wxid_demo_owner", "display_name": "示例用户"},
+  "contacts": {
+    "wxid_demo_owner": {"remark": "", "nick_name": "示例用户", "display_name": "示例用户"},
+    "wxid_friend_a": {"remark": "备注-甲", "nick_name": "朋友甲", "display_name": "备注-甲"},
+    "wxid_friend_b": {"remark": "备注-乙", "nick_name": "朋友乙", "display_name": "备注-乙"},
+    "wxid_friend_c": {"remark": "", "nick_name": "朋友丙", "display_name": "朋友丙"}
+  },
+  "coverage": {
+    "year": 2025,
+    "tz": "+08:00",
+    "owner_username": "wxid_demo_owner",
+    "owner_display_name": "示例用户",
+    "source": "synthetic demo data",
+    "feed_count": 3,
+    "media_total": 2,
+    "media_ok": 1,
+    "media_failed": 1,
+    "avatars_resolved": 0,
+    "active_likes_scanned_feeds": 5,
+    "active_likes_count": 4,
+    "remark_resolved": 2,
+    "notes": ["这是纯虚构演示数据，不含任何真实微信记录。"]
+  },
+  "moments": [
+    {
+      "feed_id": "1001",
+      "username": "wxid_demo_owner",
+      "display_name": "示例用户",
+      "create_time": 1735689600,
+      "text": "今天去海边骑行，风很大但很开心",
+      "location": "示例海滨公园",
+      "media": [{"md5": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+      "media_files": [{"md5": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "path": null, "ok": false, "error": "demo"}],
+      "comments": [
+        {"kind": "like", "from_username": "wxid_friend_a", "from_nickname": "朋友甲", "create_time": 1735700000, "del_status": 0, "content": ""},
+        {"kind": "like", "from_username": "wxid_friend_a", "from_nickname": "朋友甲", "create_time": 1735700001, "del_status": 0, "content": ""},
+        {"kind": "comment", "from_username": "wxid_friend_a", "from_nickname": "朋友甲", "create_time": 1735700010, "del_status": 0, "content": "海风好舒服！"},
+        {"kind": "like", "from_username": "wxid_demo_owner", "from_nickname": "示例用户", "create_time": 1735700020, "del_status": 0, "content": ""},
+        {"kind": "like", "from_username": "wxid_friend_b", "from_nickname": "朋友乙", "create_time": 1735700030, "del_status": 1, "content": ""}
+      ]
+    },
+    {
+      "feed_id": "1002",
+      "username": "wxid_demo_owner",
+      "display_name": "示例用户",
+      "create_time": 1751328000,
+      "text": "骑行还是骑行，读书也读书",
+      "location": null,
+      "media": [],
+      "media_files": [],
+      "comments": [
+        {"kind": "like", "from_username": "wxid_friend_b", "from_nickname": "朋友乙", "create_time": 1751330000, "del_status": 0, "content": ""},
+        {"kind": "comment", "from_username": "wxid_friend_b", "from_nickname": "朋友乙", "create_time": 1751330010, "del_status": 0, "content": "下次一起"}
+      ]
+    },
+    {
+      "feed_id": "1003",
+      "username": "wxid_demo_owner",
+      "display_name": "示例用户",
+      "create_time": 1767000000,
+      "text": "年底收个尾",
+      "location": null,
+      "media": [{"md5": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "media_files": [{"md5": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "path": null, "ok": false, "error": "demo"}],
+      "comments": []
+    }
+  ],
+  "active_likes": [
+    {"feed_id": "2001", "target_username": "wxid_friend_a", "target_name": "朋友甲", "create_time": 1735690000, "post_text": "虚构动态一"},
+    {"feed_id": "2002", "target_username": "wxid_friend_a", "target_name": "朋友甲", "create_time": 1735690100, "post_text": "虚构动态二"},
+    {"feed_id": "2001", "target_username": "wxid_friend_a", "target_name": "朋友甲", "create_time": 1735690000, "post_text": "虚构动态一"},
+    {"feed_id": "2003", "target_username": "wxid_friend_b", "target_name": "朋友乙", "create_time": 1751335000, "post_text": "虚构动态三"},
+    {"feed_id": "2004", "target_username": "wxid_friend_c", "target_name": "朋友丙", "create_time": 1751336000, "post_text": "虚构动态四"},
+    {"feed_id": "2005", "target_username": "wxid_demo_owner", "target_name": "示例用户", "create_time": 1751337000, "post_text": "给自己点赞应排除"},
+    {"feed_id": "2006", "target_username": "wxid_friend_c", "target_name": "朋友丙", "create_time": 1767225600, "post_text": "跨年点赞应排除"}
+  ]
+}
