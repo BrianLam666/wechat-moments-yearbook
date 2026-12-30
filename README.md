@@ -2,6 +2,44 @@
 
 以**我自己发的朋友圈**为主角的离线年度报告生成器。深色电影海报质感：深空地球主视觉、大字数据、照片墙、互动榜，输出单文件 HTML，双击即可离线打开。
 
+本仓库同时是一个 **WorkBuddy 技能（Skill）**：装进技能目录后，对 AI 说一句「帮我做一份 2025 朋友圈年度报告」就能全自动出片；也可以当成普通 Python CLI 手动跑。
+
+## 📦 安装方法（三选一）
+
+### 方式 1：一句话让 WorkBuddy 自动安装（最省事，推荐）
+
+打开你的 WorkBuddy，新建一个会话，直接发送这句话：
+
+> 帮我从 GitHub 仓库 https://github.com/BrianLam666/wechat-moments-yearbook 下载并安装 `wechat-moments-yearbook` 技能到用户级技能目录（`~/.workbuddy/skills/wechat-moments-yearbook`，确保解压或克隆后 `SKILL.md` 直接位于该目录下，不要多套一层文件夹）（其他 agent：把目录改成平时放 skill 的地方），装好后告诉我怎么用。
+
+### 方式 2：手动下载 zip（无需 git）
+
+1. 点击本仓库右上角的绿色 **Code** 按钮 → **Download ZIP**。
+2. 解压下载的 `wechat-moments-yearbook-main.zip`，把解压出来的文件夹**重命名为 `wechat-moments-yearbook`**（里面直接能看到 `SKILL.md`）。
+3. 把它整个放进 WorkBuddy 用户技能目录：
+   - Windows：`C:\Users\<你的电脑用户名>\.workbuddy\skills\`
+   - macOS / Linux：`~/.workbuddy/skills/`
+4. 重新打开一个新的 WorkBuddy 会话，让它扫描新技能。
+
+### 方式 3：git clone
+
+```bash
+git clone https://github.com/BrianLam666/wechat-moments-yearbook.git wechat-moments-yearbook
+# 然后把 wechat-moments-yearbook 文件夹移到 ~/.workbuddy/skills/ 下（当 skill 用）
+# 或者留在原地，直接按下面的「快速开始」当 CLI 工具跑
+```
+
+## 🚀 装好后怎么用
+
+- **当 WorkBuddy 技能用（推荐）**：对 WorkBuddy 说——
+  - 「帮我做一份 **2025** 朋友圈年度报告」
+  - 「生成 **2026** 年我的朋友圈年报」
+  
+  年份随你指定。技能会自动完成：环境自举（wxkit 没装就用自带的、密钥没同步就自动同步，装过则全部跳过）→ 取数 → 统计 → 写年度评价 → 直接渲染正式版，不做预览确认，一口气交付。
+- **当 CLI 用**：见下方「快速开始」。
+
+> Windows 用户开箱即用（仓库自带 `bin/wxkit.exe`，wxkit 为 MIT 许可，见 `bin/LICENSE.wxkit`）；macOS / Linux 首次运行时技能会给出官方安装脚本指引。需要系统里有微信 4.x 桌面版且至少登录过一次。
+
 ## 数据边界（先读这段）
 
 - **只读**：调用 [wxkit](https://github.com/liusheng22/wxkit) 读取本机微信 4.x 的本地缓存，不写入微信数据目录，不注入进程，不发任何网络请求给微信服务器（下载朋友圈图片/头像使用微信 CDN 的只读 GET）。
