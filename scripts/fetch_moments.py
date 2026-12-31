@@ -193,7 +193,7 @@ def resolve_owner_username(wxkit: str, base: list[str], user: str) -> str | None
     """精确匹配失败时的自动纠正：扫描全量缓存作者，找出唯一满足「传入值以其开头」的作者。
 
     场景：wxkit status/accounts 返回的 wxid 是**账号目录名**（常带 _xxxx 后缀），
-    而朋友圈作者字段是真实 username（如 wxid_xxx vs 目录名 wxid_xxx_4c66）。
+    而朋友圈作者字段是真实 username（如 wxid_xxx vs 目录名 wxid_xxx_yyyy）。
     找到唯一候选则返回它；0 个或多个候选返回 None。
     """
     try:
