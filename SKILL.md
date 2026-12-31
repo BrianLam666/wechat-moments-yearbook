@@ -40,6 +40,7 @@ python "{SKILL_DIR}/scripts/setup_env.py" --check-only
   "<wxkit路径>" --wechat-data-dir "<数据目录>" sns list --limit 5 --json
   ```
   从返回里辨认哪个是用户本人（让用户认领自己的 wxid/微信号），**不要猜**。
+- ⚠️ **账号目录名 ≠ 朋友圈 username**：`wxkit status`/`accounts` 返回的 wxid 是**账号目录名**（常带 `_xxxx` 后缀，如 `wxid_xxx_4c66`），而朋友圈作者字段是真实 username（如 `wxid_xxx`）。用目录名当 `--user` 会查到 0 条。取数脚本检测到这种情况会自动纠正并在日志注明，但**优先按 sns list 的作者字段核对**，别拿 status 的 wxid 直接当身份。
 
 ## 第 2 步 · 取数
 

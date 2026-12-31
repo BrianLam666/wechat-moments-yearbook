@@ -189,6 +189,26 @@ def extract_active_likes(wxkit: str, base: list[str], owner: str, year: int,
     return records, scanned
 
 
+def resolve_owner_username(wxkit: str, base: list[str], user: str) -> str | None:
+    """精确匹配失败时的自动纠正：扫描全量缓存作者，找出唯一满足「传入值以其开头」的作者。
+
+    场景：wxkit status/accounts 返回的 wxid 是**账号目录名**（常带 _xxxx 后缀），
+    而朋友圈作者字段是真实 username（如 wxid_xxx vs 目录名 wxid_xxx_4c66）。
+    找到唯一候选则返回它；0 个或多个候选返回 None。
+    """
+    try:
+        out, _ = run_wxkit(wxkit, [*base, "sns", "list", "--limit", "100000"], check=False)
+        payload = parse_wxkit_object(out)
+        items = payload.get("items", [])
+        authors = {x.get("username") for x in items if x.get("username")}
+        candidates = {u for u in authors if isinstance(u, str) and user.startswith(u)}
+        if len(candidates) == 1:
+            return candidates.pop()
+        return None
+    except Exception:
+        return None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="只读取本人朋友圈数据（依赖 wxkit）")
     ap.add_argument("--year", type=int, required=True, help="统计年份，如 2025")
@@ -237,7 +257,29 @@ def main() -> int:
     payload = parse_wxkit_object(stdout)
     items = payload.get("items", [])
     if not items:
-        raise SystemExit(f"未查到 {args.user} 在 {args.year} 年的动态；请核对 --user 是否为精确 username")
+        # 常见坑：--user 传成了账号目录名（wxkit status/accounts 的 wxid，常带 _xxxx 后缀），
+        # 而朋友圈作者字段是真实 username。尝试自动纠正。
+        rescued = resolve_owner_username(wxkit, base, args.user)
+        if rescued:
+            print(f"      [自动纠正] {args.user} 是账号目录名而非朋友圈作者 username，改用 {rescued}", flush=True)
+            args.user = rescued
+            stdout, stderr = run_wxkit(wxkit, [
+                *base, "sns", "list",
+                "--user", args.user,
+                "--since", since, "--until", until,
+                "--tz", args.tz,
+                "--with-comments", "--limit", "10000",
+            ])
+            payload = parse_wxkit_object(stdout)
+            items = payload.get("items", [])
+    if not items:
+        raise SystemExit(
+            f"未查到 {args.user} 在 {args.year} 年的动态。排查顺序：\n"
+            f"  1) --user 必须是朋友圈作者字段的真实 username——wxkit status/accounts 显示的 wxid 是账号目录名，"
+            f"常带 _xxxx 后缀，两者可能不同（脚本已尝试自动纠正但未找到唯一匹配）；\n"
+            f"  2) 用 `sns list --limit 5 --json` 看返回里的作者 username，让用户认领自己的；\n"
+            f"  3) 若该年确实没发过动态，换年份或如实告知用户，不要硬凑报告。"
+        )
 
     usernames = {x.get("username") for x in items}
     if len(usernames) != 1:
