@@ -449,18 +449,22 @@ svg text{font-family:var(--sans)}
     const rows = topics.slice(0, 12);
     if (!rows.length) return '';
     const maxV = Math.max(1, ...rows.map(r => Math.max(r.likes / r.posts, r.comments / r.posts)));
-    const w = 980, rowH = 34, midL = 380, barW = 270;
+    const w = 980, rowH = 34, midL = 490;
+    // 中央 gutter 按最长题材名自适应加宽，条从 gutter 外侧起画，永远压不到文字
+    const gutter = Math.max(72, ...rows.map(r => (r.topic || '').length * 13)) + 18;
+    const barW = Math.max(120, midL - gutter - 56);
     let s = `<svg viewBox="0 0 ${w} ${rows.length * rowH + 40}">`;
-    s += `<text x="${midL - 12}" y="16" fill="#a83a34" font-size="11" text-anchor="end">← 平均点赞</text>`;
-    s += `<text x="${midL + 12}" y="16" fill="#c99a54" font-size="11">平均评论 →</text>`;
+    s += `<text x="${midL - gutter + 12}" y="16" fill="#a83a34" font-size="11" text-anchor="end">← 平均点赞</text>`;
+    s += `<text x="${midL + gutter - 12}" y="16" fill="#c99a54" font-size="11">平均评论 →</text>`;
     rows.forEach((r, i) => {
       const y = 26 + i * rowH;
       const lv = r.likes / r.posts, cv = r.comments / r.posts;
-      s += `<text x="${midL - 14}" y="${y + 14}" fill="#dfe7f3" font-size="12" text-anchor="end">${esc(r.topic)}</text>`;
-      s += `<rect x="${midL - 16 - lv / maxV * barW}" y="${y + 3}" width="${Math.max(1.5, lv / maxV * barW)}" height="16" rx="3" fill="#a83a34"><title>均赞 ${lv.toFixed(1)}</title></rect>`;
-      s += `<rect x="${midL + 16}" y="${y + 3}" width="${Math.max(1.5, cv / maxV * barW)}" height="16" rx="3" fill="#c99a54"><title>均评 ${cv.toFixed(1)}</title></rect>`;
-      s += `<text x="${midL - 20 - lv / maxV * barW}" y="${y + 15}" fill="#8fa3bf" font-size="10" text-anchor="end">${lv.toFixed(1)}</text>`;
-      s += `<text x="${midL + 22 + cv / maxV * barW}" y="${y + 15}" fill="#8fa3bf" font-size="10">${cv.toFixed(1)}</text>`;
+      const lw = Math.max(1.5, lv / maxV * barW), rw = Math.max(1.5, cv / maxV * barW);
+      s += `<text x="${midL}" y="${y + 14}" fill="#dfe7f3" font-size="12" text-anchor="middle">${esc(r.topic)}</text>`;
+      s += `<rect x="${midL - gutter - lw}" y="${y + 3}" width="${lw}" height="16" rx="3" fill="#a83a34"><title>均赞 ${lv.toFixed(1)}</title></rect>`;
+      s += `<rect x="${midL + gutter}" y="${y + 3}" width="${rw}" height="16" rx="3" fill="#c99a54"><title>均评 ${cv.toFixed(1)}</title></rect>`;
+      s += `<text x="${midL - gutter - lw - 6}" y="${y + 15}" fill="#8fa3bf" font-size="10" text-anchor="end">${lv.toFixed(1)}</text>`;
+      s += `<text x="${midL + gutter + rw + 6}" y="${y + 15}" fill="#8fa3bf" font-size="10">${cv.toFixed(1)}</text>`;
     });
     return s + '</svg>';
   }
@@ -487,9 +491,11 @@ svg text{font-family:var(--sans)}
     s += `<text x="14" y="${h / 2}" fill="#8fa3bf" font-size="11" text-anchor="middle" transform="rotate(-90 14 ${h / 2})">收到的评论 →</text>`;
     rows.forEach(r => {
       const jx = (rand01(r.username) - 0.5) * 10, jy = (rand01(r.username + '~') - 0.5) * 8;
-      const x = X(r.likes) + jx, y = Y(r.comments) + jy;
       const rad = 3 + Math.sqrt(r.score) * 2;
       const color = r.core ? '#e9bf82' : '#7cc4ff';
+      // 圆心 clamp 在绘图区内减去半径，气泡再大也不出边界
+      const x = Math.min(w - 14 - rad, Math.max(mL + rad, X(r.likes) + jx));
+      const y = Math.min(h - mB - rad, Math.max(mT + rad, Y(r.comments) + jy));
       s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${color}" opacity=".62"><title>${esc(personName(r))} · 赞${r.likes} 评${r.comments}</title></circle>`;
     });
     return s + '</svg>';
@@ -561,10 +567,16 @@ svg text{font-family:var(--sans)}
     s += `<text x="${w - 44}" y="${mT + 14}" fill="#e9bf82" font-size="11" text-anchor="end">高产出 · 少而精</text>`;
     s += `<text x="${w - 44}" y="${h - mB - 8}" fill="#53647d" font-size="11" text-anchor="end">量产区</text>`;
     rows.forEach(r => {
-      const rad = 6 + Math.sqrt(r.total_interaction) * 2.2;
-      const x = X(r.posts) + (rand01(r.topic) - 0.5) * 6, y = Y(r.avg_interaction || 0) + (rand01(r.topic + '~') - 0.5) * 6;
+      const rad = Math.min(46, 6 + Math.sqrt(r.total_interaction) * 2.2);
+      // 圆心 clamp 在绘图区内减去半径；半径另设上限，杜绝出界
+      const x = Math.min(w - 44 - rad, Math.max(mL + rad, X(r.posts) + (rand01(r.topic) - 0.5) * 6));
+      const y = Math.min(h - mB - rad, Math.max(mT + rad + 16, Y(r.avg_interaction || 0) + (rand01(r.topic + '~') - 0.5) * 6));
       s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="rgba(124,196,255,.4)" stroke="#7cc4ff" stroke-opacity=".8"><title>${esc(r.topic)} · ${r.posts}条 · 均互动 ${r.avg_interaction}</title></circle>`;
-      s += `<text x="${x.toFixed(1)}" y="${(y - rad - 5).toFixed(1)}" fill="#dfe7f3" font-size="10.5" text-anchor="middle">${esc(r.topic)}</text>`;
+      // 标签默认在气泡上方；气泡顶到上边界时改放下方；x clamp 在绘图区内
+      const below = y - rad - 14 < mT;
+      const ly = below ? y + rad + 14 : y - rad - 5;
+      const lx = Math.min(w - 64, Math.max(mL + 44, x));
+      s += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#dfe7f3" font-size="10.5" text-anchor="middle">${esc(r.topic)}</text>`;
     });
     s += `<text x="${w / 2}" y="${h - 10}" fill="#8fa3bf" font-size="11" text-anchor="middle">发布条数 →</text>`;
     s += `<text x="16" y="${h / 2}" fill="#8fa3bf" font-size="11" text-anchor="middle" transform="rotate(-90 16 ${h / 2})">单条平均互动 →</text>`;
