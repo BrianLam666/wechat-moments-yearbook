@@ -10,7 +10,7 @@
 
 打开你的 WorkBuddy，新建一个会话，直接发送这句话：
 
-> 帮我从 GitHub 仓库 https://github.com/BrianLam666/wechat-moments-yearbook 下载并安装 `wechat-moments-yearbook` 技能到用户级技能目录，装好后告诉我怎么用。
+> 帮我从 GitHub 仓库 https://github.com/BrianLam666/wechat-moments-yearbook 下载并安装 wechat-moments-yearbook 技能到用户级技能目录，装好后告诉我怎么用。
 
 ### 方式 2：手动下载 zip（无需 git）
 
